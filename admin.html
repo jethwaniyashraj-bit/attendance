@@ -1,0 +1,936 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Attendance | Admin Dashboard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #09090b;
+  --surface: #121216;
+  --card: #18181f;
+  --border: #292933;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --blue: #818cf8;
+  --purple: #a78bfa;
+  --green: #4ade80;
+  --red: #f87171;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: #101014;
+  border-bottom: 1px solid var(--border);
+  padding: 17px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 43px;
+  height: 43px;
+  background: linear-gradient(135deg,#6366f1,#a855f7);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+}
+
+h1 {
+  font-size: 20px;
+  color: white;
+}
+
+.brand p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+main {
+  max-width: 1150px;
+  width: 92%;
+  margin: 35px auto;
+}
+
+.panel, .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 23px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 25px #0003;
+}
+
+h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.panel-icon {
+  width: 39px;
+  height: 39px;
+  background: #252546;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.panel-heading p {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0;
+  background: #202027;
+  color: white;
+  border: 1px solid #34343e;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+}
+
+input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #818cf822;
+}
+
+input::placeholder {
+  color: #777783;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#6366f1,#7c3aed);
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 5px 3px 5px 0;
+  transition: .2s;
+}
+
+button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+button.logout {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.stat-card {
+  position: relative;
+  min-height: 145px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.stat-card p {
+  font-size: 13px;
+}
+
+.stat-card h2 {
+  font-size: 34px;
+  color: var(--blue);
+  margin-top: 18px;
+}
+
+.stat-card:nth-child(2) h2 {
+  color: var(--green);
+}
+
+.stat-card:nth-child(3) h2 {
+  color: var(--purple);
+}
+
+.stat-icon {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  font-size: 25px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+table {
+  width: 100%;
+  min-width: 550px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+th {
+  background: #202027;
+  color: #a5b4fc;
+}
+
+td {
+  color: #d4d4d8;
+}
+
+tr:hover td {
+  background: #202027;
+}
+
+#message {
+  color: var(--red);
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+#qrCode {
+  margin: 22px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 20px;
+}
+
+#qrCode img, #qrCode canvas {
+  max-width: 250px;
+  height: auto;
+  padding: 10px;
+  background: white;
+  border-radius: 12px;
+}
+
+#qrStatus {
+  text-align: center;
+  color: #a5b4fc;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+#emptyMessage {
+  padding: 15px 0;
+  font-size: 13px;
+}
+
+#loginPanel {
+  max-width: 440px;
+  margin: 65px auto;
+}
+
+.login-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: linear-gradient(135deg,#6366f1,#a855f7);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+#loginButton {
+  width: 100%;
+  margin-top: 12px;
+}
+
+#dashboard > h2 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+#dashboard > p {
+  margin-bottom: 20px;
+}
+
+#search {
+  margin-top: 5px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  color: #71717a;
+  padding: 25px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+@media(max-width:650px) {
+  header {
+    padding: 14px 4%;
+  }
+
+  h1 {
+    font-size: 16px;
+  }
+
+  main {
+    width: 93%;
+    margin: 22px auto;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    min-height: 120px;
+  }
+
+  .stat-card h2 {
+    font-size: 29px;
+    margin-top: 12px;
+  }
+
+  .panel, .card {
+    padding: 17px;
+  }
+
+  #loginPanel {
+    margin: 35px auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">⚙</div>
+    <div>
+      <h1>Smart Attendance</h1>
+      <p>ADMIN CONTROL PANEL</p>
+    </div>
+  </div>
+
+  <button id="logout" class="logout" hidden>Logout ↗</button>
+</header>
+
+<main>
+
+  <!-- ADMIN LOGIN -->
+
+  <section class="panel" id="loginPanel">
+
+    <div class="login-logo">🔐</div>
+
+    <h2>Admin Login</h2>
+    <p>Sign in to access the administration dashboard.</p>
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Admin Email"
+      autocomplete="username"
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      autocomplete="current-password"
+    >
+
+    <button id="loginButton">Login to Dashboard →</button>
+
+    <p id="message"></p>
+
+  </section>
+
+
+  <!-- ADMIN DASHBOARD -->
+
+  <section id="dashboard" hidden>
+
+    <h2>College Overview</h2>
+    <p>Welcome to your attendance management dashboard.</p>
+
+    <div class="stats">
+
+      <div class="stat-card">
+        <span class="stat-icon">👨‍🎓</span>
+        <p>Total Students</p>
+        <h2 id="totalStudents">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">📚</span>
+        <p>Total Classes</p>
+        <h2 id="totalClasses">0</h2>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">📊</span>
+        <p>Overall Attendance</p>
+        <h2 id="overallAttendance">0%</h2>
+      </div>
+
+    </div>
+
+
+    <!-- QR GENERATOR -->
+
+    <section class="panel">
+
+      <div class="panel-heading">
+        <div class="panel-icon">▦</div>
+        <div>
+          <h2>Generate Attendance QR</h2>
+          <p>Generate a temporary QR code for student attendance.</p>
+        </div>
+      </div>
+
+      <p>
+        Enter the subject name. Students must have the same subject
+        added to their dashboard.
+      </p>
+
+      <input
+        id="qrSubject"
+        type="text"
+        placeholder="Enter subject name"
+      >
+
+      <button id="generateQR">＋ Generate QR Code</button>
+
+      <div id="qrCode"></div>
+
+      <p id="qrStatus"></p>
+
+      <button id="closeQR" class="logout" hidden>
+        Close QR Session
+      </button>
+
+    </section>
+
+
+    <!-- STUDENT RECORDS -->
+
+    <section class="panel">
+
+      <div class="panel-heading">
+        <div class="panel-icon">👥</div>
+        <div>
+          <h2>Student Records</h2>
+          <p>View and search student attendance information.</p>
+        </div>
+      </div>
+
+      <input
+        id="search"
+        type="text"
+        placeholder="Search by student name or email..."
+      >
+
+      <div class="table-wrap">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Total Classes</th>
+              <th>Attended</th>
+              <th>Attendance</th>
+            </tr>
+          </thead>
+
+          <tbody id="studentRows"></tbody>
+        </table>
+
+      </div>
+
+      <p id="emptyMessage">No student records found.</p>
+
+    </section>
+
+  </section>
+
+</main>
+
+<footer>
+  Smart Attendance Tracker · Admin Dashboard
+</footer>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script type="module">
+
+import {auth,db} from "./firebase.js";
+
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+const ADMIN_UID = "cShBlhGjRlakjS4FO4w58a7Gm5R2";
+
+const $ = id => document.getElementById(id);
+
+let students = [];
+let currentSessionRef = null;
+let expiryTimer = null;
+
+
+// LOGIN
+
+$("loginButton").addEventListener("click",async()=>{
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password){
+    $("message").textContent = "Email and password required.";
+    return;
+  }
+
+  try{
+
+    $("loginButton").disabled = true;
+    $("message").textContent = "Logging in...";
+
+    await signInWithEmailAndPassword(auth,email,password);
+
+  }catch(error){
+
+    $("message").textContent = error.message;
+
+  }finally{
+
+    $("loginButton").disabled = false;
+
+  }
+
+});
+
+
+// AUTH CHECK
+
+onAuthStateChanged(auth,async user=>{
+
+  if(!user){
+
+    $("loginPanel").hidden = false;
+    $("dashboard").hidden = true;
+    $("logout").hidden = true;
+
+    return;
+  }
+
+  if(user.uid !== ADMIN_UID){
+
+    $("message").textContent =
+      "Access denied. Admin account required.";
+
+    await signOut(auth);
+
+    return;
+  }
+
+  $("loginPanel").hidden = true;
+  $("dashboard").hidden = false;
+  $("logout").hidden = false;
+
+  await loadStudents();
+
+});
+
+
+// LOAD STUDENTS
+
+async function loadStudents(){
+
+  try{
+
+    const [usersSnap,dataSnap] = await Promise.all([
+
+      getDocs(collection(db,"users")),
+
+      getDocs(collection(db,"studentData"))
+
+    ]);
+
+    const attendanceMap = new Map();
+
+    dataSnap.forEach(item=>{
+
+      attendanceMap.set(item.id,item.data());
+
+    });
+
+    students = [];
+
+    let totalClasses = 0;
+    let totalAttended = 0;
+
+    usersSnap.forEach(item=>{
+
+      const profile = item.data();
+
+      if(profile.role !== "student") return;
+
+      const data = attendanceMap.get(item.id) || {};
+
+      const subjects = Array.isArray(data.subjects)
+        ? data.subjects
+        : [];
+
+      const total = subjects.reduce(
+        (sum,s)=>sum+(Number(s.total)||0),0
+      );
+
+      const attended = subjects.reduce(
+        (sum,s)=>sum+(Number(s.attended)||0),0
+      );
+
+      totalClasses += total;
+      totalAttended += attended;
+
+      students.push({
+
+        name: profile.name || "Unknown",
+
+        email: profile.email || "",
+
+        total,
+
+        attended
+
+      });
+
+    });
+
+    $("totalStudents").textContent = students.length;
+
+    $("totalClasses").textContent = totalClasses;
+
+    $("overallAttendance").textContent =
+      totalClasses
+        ? (totalAttended/totalClasses*100).toFixed(1)+"%"
+        : "0%";
+
+    renderStudents();
+
+  }catch(error){
+
+    $("message").textContent =
+      "Data loading error: "+error.message;
+
+  }
+
+}
+
+
+// RENDER STUDENTS
+
+function renderStudents(){
+
+  const query = $("search").value.toLowerCase();
+
+  const tbody = $("studentRows");
+
+  tbody.innerHTML = "";
+
+  const filtered = students.filter(s=>
+
+    s.name.toLowerCase().includes(query) ||
+
+    s.email.toLowerCase().includes(query)
+
+  );
+
+  $("emptyMessage").hidden = filtered.length > 0;
+
+  filtered.forEach(student=>{
+
+    const percent = student.total
+      ? (student.attended/student.total*100).toFixed(1)
+      : "0.0";
+
+    const row = document.createElement("tr");
+
+    [
+
+      student.name,
+
+      student.email,
+
+      student.total,
+
+      student.attended,
+
+      percent+"%"
+
+    ].forEach(value=>{
+
+      const cell = document.createElement("td");
+
+      cell.textContent = value;
+
+      row.appendChild(cell);
+
+    });
+
+    tbody.appendChild(row);
+
+  });
+
+}
+
+
+// SEARCH
+
+$("search").addEventListener("input",renderStudents);
+
+
+// GENERATE QR
+
+$("generateQR").addEventListener("click",async()=>{
+
+  const subject = $("qrSubject").value.trim();
+
+  if(!subject){
+
+    alert("Enter subject name.");
+
+    return;
+  }
+
+  if(!window.QRCode){
+
+    $("qrStatus").textContent =
+      "QR library could not be loaded.";
+
+    return;
+  }
+
+  try{
+
+    $("generateQR").disabled = true;
+
+    $("qrStatus").textContent = "Generating QR...";
+
+    // Close an older session before making a new one.
+    if(currentSessionRef){
+      await closeSession();
+    }
+
+    const sessionId = crypto.randomUUID();
+
+    const token = crypto.randomUUID();
+
+    const expiresAt = Date.now()+120000;
+
+    const sessionRef = doc(db,"qrSessions",sessionId);
+
+    await setDoc(sessionRef,{
+
+      subject,
+
+      token,
+
+      active:true,
+
+      expiresAt,
+
+      createdBy:auth.currentUser.uid,
+
+      createdAt:serverTimestamp()
+
+    });
+
+    currentSessionRef = sessionRef;
+
+    const qrData = JSON.stringify({
+
+      type:"SMART_ATTENDANCE",
+
+      sessionId,
+
+      token
+
+    });
+
+    $("qrCode").innerHTML = "";
+
+    new QRCode($("qrCode"),{
+
+      text:qrData,
+
+      width:250,
+
+      height:250
+
+    });
+
+    $("qrStatus").textContent =
+      "QR active for 2 minutes. Students can scan now.";
+
+    $("closeQR").hidden = false;
+
+    clearTimeout(expiryTimer);
+
+    expiryTimer = setTimeout(async()=>{
+
+      await closeSession();
+
+      $("qrStatus").textContent = "QR session expired.";
+
+    },120000);
+
+  }catch(error){
+
+    $("qrStatus").textContent =
+      "QR error: "+error.message;
+
+  }finally{
+
+    $("generateQR").disabled = false;
+
+  }
+
+});
+
+
+// CLOSE QR SESSION
+
+async function closeSession(){
+
+  if(currentSessionRef){
+
+    try{
+
+      await updateDoc(currentSessionRef,{
+
+        active:false
+
+      });
+
+    }catch(error){
+
+      console.log(error);
+
+    }
+
+    currentSessionRef = null;
+
+  }
+
+  clearTimeout(expiryTimer);
+
+  $("closeQR").hidden = true;
+
+  $("qrCode").innerHTML = "";
+
+}
+
+
+$("closeQR").addEventListener("click",async()=>{
+
+  await closeSession();
+
+  $("qrStatus").textContent = "QR session closed.";
+
+});
+
+
+// LOGOUT
+
+$("logout").addEventListener("click",async()=>{
+
+  await closeSession();
+
+  await signOut(auth);
+
+});
+
+</script>
+
+</body>
+</html>

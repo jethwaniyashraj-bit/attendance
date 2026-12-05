@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Attendance - Login</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial,sans-serif;
+  background:#eff6ff;
+  color:#1e293b;
+}
+.container{
+  width:90%;
+  max-width:420px;
+  background:white;
+  padding:30px;
+  border-radius:14px;
+  box-shadow:0 5px 25px #00000012;
+}
+h1{text-align:center;color:#2563eb}
+.subtitle{text-align:center;color:#64748b}
+input{
+  width:100%;
+  padding:13px;
+  margin:9px 0;
+  border:1px solid #cbd5e1;
+  border-radius:7px;
+}
+button{
+  width:100%;
+  padding:13px;
+  margin-top:12px;
+  background:#2563eb;
+  color:white;
+  border:0;
+  border-radius:7px;
+  cursor:pointer;
+  font-size:15px;
+}
+.switch{
+  text-align:center;
+  margin-top:18px;
+  color:#2563eb;
+  cursor:pointer;
+}
+#message{
+  text-align:center;
+  overflow-wrap:anywhere;
+  color:#dc2626;
+  margin-top:12px;
+}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Smart Attendance</h1>
+  <p class="subtitle" id="formTitle">Login to your account</p>
+
+  <form id="authForm">
+    <div id="nameField" class="hidden">
+      <input
+        type="text"
+        id="name"
+        placeholder="Full Name"
+        autocomplete="name"
+      >
+    </div>
+
+    <input
+      type="email"
+      id="email"
+      placeholder="Email Address"
+      autocomplete="email"
+      required
+    >
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Password"
+      autocomplete="current-password"
+      minlength="6"
+      required
+    >
+
+    <button type="submit" id="submitButton">Login</button>
+  </form>
+
+  <p class="switch" id="switchMode">
+    Don't have an account? Sign Up
+  </p>
+
+  <p id="message"></p>
+</div>
+
+<script type="module">
+import { auth } from "./firebase.js";
+
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
+  setPersistence,
+  browserLocalPersistence,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+let isSignup = false;
+let isSubmitting = false;
+
+const form = document.getElementById("authForm");
+const nameField = document.getElementById("nameField");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const submitButton = document.getElementById("submitButton");
+const switchMode = document.getElementById("switchMode");
+const message = document.getElementById("message");
+
+function showMessage(text, success=false) {
+  message.textContent = text;
+  message.style.color = success ? "#16a34a" : "#dc2626";
+}
+
+function updateForm() {
+  nameField.classList.toggle("hidden", !isSignup);
+  nameInput.required = isSignup;
+
+  document.getElementById("formTitle").textContent =
+    isSignup ? "Create your account" : "Login to your account";
+
+  submitButton.textContent = isSignup ? "Sign Up" : "Login";
+
+  switchMode.textContent = isSignup
+    ? "Already have an account? Login"
+    : "Don't have an account? Sign Up";
+
+  passwordInput.autocomplete =
+    isSignup ? "new-password" : "current-password";
+
+  showMessage("");
+}
+
+switchMode.addEventListener("click", () => {
+  isSignup = !isSignup;
+  updateForm();
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (isSubmitting) return;
+  isSubmitting = true;
+  submitButton.disabled = true;
+  showMessage("Please wait...");
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  const name = nameInput.value.trim();
+
+  try {
+    // Keep the login session saved in this browser.
+    await setPersistence(auth, browserLocalPersistence);
+
+    if (isSignup) {
+      if (!name) {
+        throw new Error("Please enter your name.");
+      }
+
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await updateProfile(result.user, {
+        displayName: name
+      });
+
+    } else {
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+    }
+
+    showMessage("Login successful. Opening dashboard...", true);
+    location.replace("index.html");
+
+  } catch (error) {
+    showMessage(error.message);
+
+  } finally {
+    isSubmitting = false;
+    submitButton.disabled = false;
+  }
+});
+
+// If already logged in, go directly to dashboard.
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    location.replace("index.html");
+  }
+});
+
+updateForm();
+</script>
+
+</body>
+</html>

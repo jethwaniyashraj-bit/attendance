@@ -1,0 +1,580 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Attendance | Student Dashboard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #09090b;
+  --surface: #121216;
+  --card: #18181f;
+  --card-hover: #20202a;
+  --border: #292933;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --blue: #818cf8;
+  --purple: #a78bfa;
+  --green: #4ade80;
+  --red: #f87171;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: #101014;
+  border-bottom: 1px solid var(--border);
+  padding: 18px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg,#6366f1,#a855f7);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+h1 {
+  font-size: 20px;
+  color: white;
+}
+
+.brand p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+main {
+  max-width: 1150px;
+  width: 92%;
+  margin: 35px auto;
+}
+
+.welcome {
+  margin-bottom: 28px;
+}
+
+.welcome h2 {
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+
+.welcome p {
+  color: var(--muted);
+}
+
+#todayDate {
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.card, .panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 22px;
+  margin-bottom: 20px;
+  transition: .2s ease;
+}
+
+.card:hover, .panel:hover {
+  border-color: #454568;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  position: relative;
+  overflow: hidden;
+  min-height: 145px;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat h2 {
+  font-size: 34px;
+  margin-top: 19px;
+  color: var(--blue);
+}
+
+.stat:nth-child(2) h2 {
+  color: var(--green);
+}
+
+.stat:nth-child(3) h2 {
+  color: var(--purple);
+}
+
+.stat-icon {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  font-size: 25px;
+  opacity: .8;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 19px;
+}
+
+.panel-icon {
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #252546;
+  font-size: 18px;
+}
+
+.panel-heading h2 {
+  font-size: 18px;
+}
+
+.panel-description {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  background: #202027;
+  color: white;
+  border: 1px solid #34343e;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+}
+
+input:focus, select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #818cf822;
+}
+
+input::placeholder {
+  color: #777783;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#6366f1,#7c3aed);
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 5px 3px 5px 0;
+  transition: .2s;
+}
+
+button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+button.danger {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+#logout {
+  padding: 11px 18px;
+}
+
+.subject-card {
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  margin: 12px 0;
+}
+
+.subject-card h3 {
+  color: #c4b5fd;
+  margin-bottom: 9px;
+  font-size: 16px;
+}
+
+.subject-card p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 7px 0;
+}
+
+.progress {
+  height: 9px;
+  background: #30303b;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg,#6366f1,#22d3ee);
+  border-radius: 20px;
+}
+
+.fill.low {
+  background: linear-gradient(90deg,#ef4444,#f97316);
+}
+
+#attendanceStatus {
+  color: #c4b5fd;
+  font-size: 15px;
+}
+
+#alertBox {
+  background: #351b20;
+  border: 1px solid #7f1d1d;
+  padding: 14px;
+  border-radius: 10px;
+  margin-top: 14px;
+}
+
+#alertMessage {
+  color: #fca5a5;
+}
+
+#reader {
+  max-width: 450px;
+  margin: 20px auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #202027;
+}
+
+#qrMessage {
+  color: #a5b4fc;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
+
+#subjectCount {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+#emptySubjects, #emptyHistory {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 15px 0;
+}
+
+#calculatorResult {
+  color: #a5b4fc;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 400px;
+}
+
+th, td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+th {
+  color: #a5b4fc;
+  background: #202027;
+}
+
+td {
+  color: #d4d4d8;
+}
+
+tr:hover td {
+  background: #202027;
+}
+
+#downloadReport {
+  margin-bottom: 10px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #71717a;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width:700px) {
+  header {
+    padding: 14px 4%;
+  }
+
+  h1 {
+    font-size: 16px;
+  }
+
+  main {
+    width: 93%;
+    margin: 24px auto;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stat {
+    min-height: 120px;
+  }
+
+  .stat h2 {
+    font-size: 29px;
+    margin-top: 13px;
+  }
+
+  .welcome h2 {
+    font-size: 23px;
+  }
+
+  .card, .panel {
+    padding: 17px;
+  }
+
+  #logout {
+    padding: 10px 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">✓</div>
+    <div>
+      <h1>Smart Attendance</h1>
+      <p>STUDENT PORTAL</p>
+    </div>
+  </div>
+
+  <button id="logout" class="danger">Logout ↗</button>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <h2>Welcome, <span id="studentName">Student</span> 👋</h2>
+    <p>Here's your attendance overview.</p>
+    <p id="todayDate"></p>
+  </section>
+
+  <section class="stats">
+
+    <div class="card stat">
+      <span class="stat-icon">📚</span>
+      <p class="stat-label">Total Classes</p>
+      <h2 id="totalClasses">0</h2>
+    </div>
+
+    <div class="card stat">
+      <span class="stat-icon">✓</span>
+      <p class="stat-label">Attended Classes</p>
+      <h2 id="attendedClasses">0</h2>
+    </div>
+
+    <div class="card stat">
+      <span class="stat-icon">📊</span>
+      <p class="stat-label">Attendance</p>
+      <h2 id="attendancePercentage">0%</h2>
+    </div>
+
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-icon">📈</div>
+      <div>
+        <h2>Attendance Status</h2>
+        <p class="panel-description">Your overall attendance performance</p>
+      </div>
+    </div>
+
+    <p id="attendanceStatus">Loading...</p>
+
+    <div id="alertBox" hidden>
+      <p id="alertMessage"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-icon">＋</div>
+      <div>
+        <h2>Add New Subject</h2>
+        <p class="panel-description">Add a subject to track your attendance</p>
+      </div>
+    </div>
+
+    <form id="subjectForm">
+      <input
+        id="subjectName"
+        type="text"
+        placeholder="Enter subject name"
+        required
+      >
+      <button type="submit">＋ Add Subject</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-icon">▦</div>
+      <div>
+        <h2>QR Attendance Scanner</h2>
+        <p class="panel-description">Scan the QR code generated by your admin</p>
+      </div>
+    </div>
+
+    <button id="startScanner">Start QR Scanner</button>
+    <button id="stopScanner" class="danger" disabled>Stop Scanner</button>
+
+    <div id="reader"></div>
+    <p id="qrMessage"></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-icon">📖</div>
+      <div>
+        <h2>My Subjects</h2>
+        <p class="panel-description">Subject-wise attendance details</p>
+      </div>
+    </div>
+
+    <p id="subjectCount">0 subjects</p>
+    <div id="subjectList"></div>
+
+    <p id="emptySubjects">
+      No subjects added yet. Add your first subject to get started.
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-icon">🧮</div>
+      <div>
+        <h2>Attendance Calculator</h2>
+        <p class="panel-description">Check your 75% attendance target</p>
+      </div>
+    </div>
+
+    <select id="calculatorSubject">
+      <option value="">Select a subject</option>
+    </select>
+
+    <button id="calculateButton">Calculate Attendance</button>
+
+    <p id="calculatorResult"></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div class="panel-icon">🕒</div>
+      <div>
+        <h2>Attendance History</h2>
+        <p class="panel-description">Your recent attendance records</p>
+      </div>
+    </div>
+
+    <button id="downloadReport">↓ Download CSV Report</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Subject</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+
+    <p id="emptyHistory">No attendance history available.</p>
+  </section>
+
+</main>
+
+<footer>
+  Smart Attendance Tracker · Student Dashboard
+</footer>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script type="module" src="script.js"></script>
+
+</body>
+</html>
