@@ -8,6 +8,7 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   min-height:100vh;
@@ -15,49 +16,93 @@ body{
   justify-content:center;
   align-items:center;
   font-family:Arial,sans-serif;
-  background:#eff6ff;
-  color:#1e293b;
+  background:#080d18;
+  color:#f1f5f9;
 }
+
 .container{
   width:90%;
   max-width:420px;
-  background:white;
+  background:#111827;
   padding:30px;
-  border-radius:14px;
-  box-shadow:0 5px 25px #00000012;
+  border:1px solid #263449;
+  border-radius:18px;
+  box-shadow:0 15px 45px #0008;
 }
-h1{text-align:center;color:#2563eb}
-.subtitle{text-align:center;color:#64748b}
-input{
-  width:100%;
-  padding:13px;
-  margin:9px 0;
-  border:1px solid #cbd5e1;
-  border-radius:7px;
+
+h1{text-align:center;color:#60a5fa}
+.subtitle{text-align:center;color:#94a3b8}
+
+.roles{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:24px 0;
 }
-button{
-  width:100%;
-  padding:13px;
-  margin-top:12px;
-  background:#2563eb;
-  color:white;
-  border:0;
-  border-radius:7px;
+
+.role{
+  padding:17px 8px;
+  border:1px solid #334155;
+  border-radius:12px;
+  background:#1e293b;
+  color:#cbd5e1;
   cursor:pointer;
   font-size:15px;
 }
+
+.role.active{
+  border:2px solid #3b82f6;
+  background:#1d3558;
+  color:white;
+}
+
+.role span{
+  display:block;
+  font-size:25px;
+  margin-bottom:8px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border:1px solid #334155;
+  border-radius:8px;
+  background:#0f172a;
+  color:white;
+  outline:none;
+}
+
+input:focus{border-color:#3b82f6}
+
+button.submit{
+  width:100%;
+  padding:14px;
+  margin-top:14px;
+  background:#2563eb;
+  color:white;
+  border:0;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+button:disabled{opacity:.6;cursor:not-allowed}
+
 .switch{
   text-align:center;
-  margin-top:18px;
-  color:#2563eb;
+  margin-top:20px;
+  color:#60a5fa;
   cursor:pointer;
 }
+
 #message{
   text-align:center;
   overflow-wrap:anywhere;
-  color:#dc2626;
-  margin-top:12px;
+  color:#f87171;
+  margin-top:14px;
 }
+
 .hidden{display:none}
 </style>
 </head>
@@ -65,10 +110,26 @@ button{
 <body>
 
 <div class="container">
+
   <h1>Smart Attendance</h1>
-  <p class="subtitle" id="formTitle">Login to your account</p>
+  <p class="subtitle">Login to continue</p>
+
+  <div class="roles">
+
+    <button type="button" class="role active" id="studentRole">
+      <span>🎓</span>
+      Student
+    </button>
+
+    <button type="button" class="role" id="adminRole">
+      <span>🛡️</span>
+      Faculty / Admin
+    </button>
+
+  </div>
 
   <form id="authForm">
+
     <div id="nameField" class="hidden">
       <input
         type="text"
@@ -95,7 +156,10 @@ button{
       required
     >
 
-    <button type="submit" id="submitButton">Login</button>
+    <button type="submit" class="submit" id="submitButton">
+      Student Login
+    </button>
+
   </form>
 
   <p class="switch" id="switchMode">
@@ -103,9 +167,11 @@ button{
   </p>
 
   <p id="message"></p>
+
 </div>
 
 <script type="module">
+
 import { auth } from "./firebase.js";
 
 import {
@@ -114,109 +180,218 @@ import {
   updateProfile,
   setPersistence,
   browserLocalPersistence,
-  onAuthStateChanged
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+// Apne authorized admin UID ko yahan rakho.
+const ADMIN_UID = "cShBlhGjRlakjS4FO4w58a7Gm5R2";
+
+let selectedRole = "student";
 let isSignup = false;
 let isSubmitting = false;
+let authInitialized = false;
 
-const form = document.getElementById("authForm");
-const nameField = document.getElementById("nameField");
-const nameInput = document.getElementById("name");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const submitButton = document.getElementById("submitButton");
-const switchMode = document.getElementById("switchMode");
-const message = document.getElementById("message");
+const $ = id => document.getElementById(id);
 
 function showMessage(text, success=false) {
-  message.textContent = text;
-  message.style.color = success ? "#16a34a" : "#dc2626";
+  $("message").textContent = text;
+  $("message").style.color =
+    success ? "#4ade80" : "#f87171";
 }
 
 function updateForm() {
-  nameField.classList.toggle("hidden", !isSignup);
-  nameInput.required = isSignup;
 
-  document.getElementById("formTitle").textContent =
-    isSignup ? "Create your account" : "Login to your account";
+  $("nameField").classList.toggle(
+    "hidden",
+    !isSignup
+  );
 
-  submitButton.textContent = isSignup ? "Sign Up" : "Login";
+  $("name").required = isSignup;
 
-  switchMode.textContent = isSignup
-    ? "Already have an account? Login"
-    : "Don't have an account? Sign Up";
+  $("switchMode").classList.toggle(
+    "hidden",
+    selectedRole !== "student"
+  );
 
-  passwordInput.autocomplete =
-    isSignup ? "new-password" : "current-password";
+  $("submitButton").textContent =
+    selectedRole === "admin"
+      ? "Faculty / Admin Login"
+      : isSignup
+        ? "Create Student Account"
+        : "Student Login";
+
+  $("formTitle")?.remove();
 
   showMessage("");
 }
 
-switchMode.addEventListener("click", () => {
+function selectRole(role) {
+
+  if(isSubmitting) return;
+
+  selectedRole = role;
+  isSignup = false;
+
+  $("studentRole").classList.toggle(
+    "active",
+    role === "student"
+  );
+
+  $("adminRole").classList.toggle(
+    "active",
+    role === "admin"
+  );
+
+  updateForm();
+}
+
+$("studentRole").addEventListener(
+  "click",
+  () => selectRole("student")
+);
+
+$("adminRole").addEventListener(
+  "click",
+  () => selectRole("admin")
+);
+
+$("switchMode").addEventListener("click", () => {
+
+  if(selectedRole !== "student") return;
+
   isSignup = !isSignup;
   updateForm();
+
+  $("name").focus();
 });
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+async function routeUser(user) {
 
-  if (isSubmitting) return;
-  isSubmitting = true;
-  submitButton.disabled = true;
-  showMessage("Please wait...");
+  if(selectedRole === "admin") {
 
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-  const name = nameInput.value.trim();
-
-  try {
-    // Keep the login session saved in this browser.
-    await setPersistence(auth, browserLocalPersistence);
-
-    if (isSignup) {
-      if (!name) {
-        throw new Error("Please enter your name.");
-      }
-
-      const result = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      await updateProfile(result.user, {
-        displayName: name
-      });
-
-    } else {
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
+    if(user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      throw new Error(
+        "Unauthorized! Faculty / Admin account not approved."
       );
     }
 
-    showMessage("Login successful. Opening dashboard...", true);
-    location.replace("index.html");
-
-  } catch (error) {
-    showMessage(error.message);
-
-  } finally {
-    isSubmitting = false;
-    submitButton.disabled = false;
+    location.replace("admin.html");
+    return;
   }
-});
 
-// If already logged in, go directly to dashboard.
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    location.replace("index.html");
+  if(user.uid === ADMIN_UID) {
+    await signOut(auth);
+    throw new Error(
+      "Please select Faculty / Admin login."
+    );
+  }
+
+  location.replace("index.html");
+}
+
+$("authForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    if(isSubmitting) return;
+
+    isSubmitting = true;
+    $("submitButton").disabled = true;
+
+    showMessage("Please wait...");
+
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    const name = $("name").value.trim();
+
+    try {
+
+      await setPersistence(
+        auth,
+        browserLocalPersistence
+      );
+
+      if(isSignup) {
+
+        if(selectedRole !== "student") {
+          throw new Error(
+            "Faculty / Admin signup is not allowed here."
+          );
+        }
+
+        if(!name) {
+          throw new Error("Enter your full name.");
+        }
+
+        const result =
+          await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
+
+        await updateProfile(result.user, {
+          displayName: name
+        });
+
+        showMessage(
+          "Student account created!",
+          true
+        );
+
+        location.replace("index.html");
+
+      } else {
+
+        const result =
+          await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+          );
+
+        await routeUser(result.user);
+      }
+
+    } catch(error) {
+
+      showMessage(error.message);
+
+    } finally {
+
+      isSubmitting = false;
+      $("submitButton").disabled = false;
+    }
+  }
+);
+
+// Handle an existing login session.
+onAuthStateChanged(auth, async user => {
+
+  if(!authInitialized) {
+    authInitialized = true;
+
+    if(!user) return;
+  }
+
+  if(!user) return;
+
+  try {
+
+    await routeUser(user);
+
+  } catch(error) {
+
+    showMessage(error.message);
   }
 });
 
 updateForm();
+
 </script>
 
 </body>
